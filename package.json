@@ -1,0 +1,1 @@
+{"name":"formal-verification-sandbox","private":true,"engines":{"node":">=20"},"devDependencies":{"@informalsystems/quint":"0.35.0"}}

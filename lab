@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+export QUINT_HOME="$PWD/.tools"
+for java_home in "$QUINT_HOME"/jdk-*/Contents/Home; do
+  if [ -x "$java_home/bin/java" ]; then
+    export JAVA_HOME="$java_home" PATH="$java_home/bin:$PATH"
+    break
+  fi
+done
+mode=${1:-run}
+model=${2:-s3budget}
+step=${3:-broken}
+depth=${4:-5}
+q=node_modules/.bin/quint
+file=models/$model.qnt
+case "$mode" in
+  run) exec "$q" run "$file" --backend=typescript --invariant=Safety --step="$step" --max-steps="$depth" --max-samples=100 --seed=42 ;;
+  apalache|tlc) exec "$q" verify "$file" --backend="$mode" --apalache-version=0.62.4 --invariant=Safety --step="$step" --max-steps="$depth" ;;
+  *) echo 'Usage: ./lab [run|apalache|tlc] [model] [broken|step] [depth]' >&2; exit 2 ;;
+esac
